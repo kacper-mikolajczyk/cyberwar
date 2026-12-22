@@ -113,7 +113,14 @@ describe('network', () => {
   });
 
   // Your task: isolate a node, reconnect it with applyBlueAction, and check canReach() before and after.
-  it.todo('a reconnected node can be reached again');
+it('a reconnected node can be reached again', () => {
+  const world = createWorld(flat, 1);
+  node(world, 'files').status = 'isolated';
+  expect(canReach('ws1', 'files', world.nodes, false)).toBe(false);
+
+  applyBlueAction(world, { type: 'reconnect', nodeId: 'files' }, 3);
+  expect(canReach('ws1', 'files', world.nodes, false)).toBe(true);
+});
 });
 
 describe('Red actions', () => {
