@@ -6,6 +6,7 @@ import { LEVELS, LEVEL_IDS, type Level } from '../game/levels';
 import { PLACES, PLACE_IDS, type PlaceId } from '../game/places';
 import { intruderText, lesson } from '../game/story';
 import { OfficeMap, type Shown } from './OfficeMap';
+import { RedApp } from './RedApp';
 import { ALL_WINS, loadWins, saveWin, winKey } from './wins';
 import './play.css';
 
@@ -15,6 +16,34 @@ const seedNow = () => String(Math.floor(Math.random() * 1_000_000));
 const thousands = (n: number) => `${n} tys. zł`;
 
 export function PlayApp() {
+  const [side, setSide] = useState<'blue' | 'red' | null>(null);
+  const change = () => setSide(null);
+  if (side === 'blue') return <BlueApp onSide={change} />;
+  if (side === 'red') return <RedApp onSide={change} />;
+  return (
+    <main className="intro">
+      <h1>Po której stronie grasz?</h1>
+      <p>Firma ma stronę WWW, trzy komputery, serwer plików i bazę danych. Jedna strona chce ukraść dane z bazy, druga ich pilnuje.</p>
+      <ul className="foes sides">
+        <li>
+          <button type="button" className="side-blue" onClick={() => setSide('blue')}>
+            <span className="foe-name">Blue Team: bronisz</span>
+            <span className="soft">Sprawdzasz alarmy, szukasz włamywacza i go wyrzucasz. Zacznij tutaj, jeśli grasz pierwszy raz.</span>
+          </button>
+        </li>
+        <li>
+          <button type="button" className="side-red" onClick={() => setSide('red')}>
+            <span className="foe-name">Red Team: atakujesz</span>
+            <span className="soft">Włamujesz się, robisz zmyłki i kradniesz dane, zanim obrońca Cię wyrzuci.</span>
+          </button>
+        </li>
+      </ul>
+      <p className="soft">Wszystko jest zmyślone. To gra o decyzjach, nie nauka włamań.</p>
+    </main>
+  );
+}
+
+function BlueApp({ onSide }: { onSide: () => void }) {
   const [game, setGame] = useState<Game | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [level, setLevel] = useState<Level>(1);
@@ -24,16 +53,16 @@ export function PlayApp() {
     setGame(newGame(seedNow(), intruder, isLesson, nextLevel));
   };
   const update = (next: Game) => {
-    if (next.outcome === 'won') saveWin(next.intruder, next.level);
+    if (next.outcome === 'won') saveWin(winKey(next.intruder, next.level));
     setGame(next);
   };
-  if (choosing) return <Choose level={level} onLevel={setLevel} onPick={(id) => start(id, level)} />;
-  if (!game) return <Intro onStart={() => start('rookie', 1, true)} onChoose={() => setChoosing(true)} />;
+  if (choosing) return <Choose level={level} onLevel={setLevel} onPick={(id) => start(id, level)} onSide={onSide} />;
+  if (!game) return <Intro onStart={() => start('rookie', 1, true)} onChoose={() => setChoosing(true)} onSide={onSide} />;
   return <Match key={game.seed} game={game} setGame={update} onRestart={(next) => start(game.intruder, next)} onChoose={() => setChoosing(true)} />;
 }
 
-function Choose({ level, onLevel, onPick }: { level: Level; onLevel: (level: Level) => void; onPick: (id: IntruderId) => void }) {
-  const [wins] = useState(loadWins);
+function Choose({ level, onLevel, onPick, onSide }: { onSide: () => void; level: Level; onLevel: (level: Level) => void; onPick: (id: IntruderId) => void }) {
+  const [wins] = useState(() => loadWins().filter((key) => ALL_WINS.includes(key)));
   return (
     <main className="intro">
       <h1>Kto się dziś włamuje?</h1>
@@ -71,11 +100,14 @@ function Choose({ level, onLevel, onPick }: { level: Level; onLevel: (level: Lev
           </li>
         ))}
       </ul>
+      <button type="button" className="g-next side-switch" onClick={onSide}>
+        Zmień stronę
+      </button>
     </main>
   );
 }
 
-function Intro({ onStart, onChoose }: { onStart: () => void; onChoose: () => void }) {
+function Intro({ onStart, onChoose, onSide }: { onSide: () => void; onStart: () => void; onChoose: () => void }) {
   return (
     <main className="intro">
       <h1>Ktoś włamuje się do firmy. Zatrzymaj go.</h1>
@@ -100,6 +132,9 @@ function Intro({ onStart, onChoose }: { onStart: () => void; onChoose: () => voi
       </button>{' '}
       <button type="button" className="g-next" onClick={onChoose}>
         Umiem grać, wybierz przeciwnika
+      </button>{' '}
+      <button type="button" className="g-next" onClick={onSide}>
+        Zmień stronę
       </button>
       <p className="soft">Przez pierwsze 4 tury dostajesz podpowiedzi. Jedna gra trwa kilka minut.</p>
     </main>

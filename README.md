@@ -2,6 +2,8 @@
 
 A short turn-based game. An intruder moves through a small company towards its database. You see only alarms, and some of them are false. Check, cut off or repair the right places for 20 turns. There are four intruders to beat, each with its own style and three levels, and the pace rises during the game.
 
+You can also play the other side (Red Team): break in, use false alarms to keep the defender busy, and steal four parts of the data in 15 turns. There are three defenders.
+
 Everything is fictional. Attack actions only change numbers in the game model. There are no real commands, exploits or network connections.
 
 ## Run

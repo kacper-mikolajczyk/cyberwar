@@ -70,7 +70,7 @@ export function OfficeMap({ places, selected, hinted, arrows = [], onSelect }: P
           Internet
         </text>
         <text className="g-note" y={HALF + 49}>
-          stąd atakuje
+          stąd idzie atak
         </text>
       </g>
       {PLACE_IDS.map((id) => (
